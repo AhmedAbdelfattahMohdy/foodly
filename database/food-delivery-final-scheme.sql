@@ -6,7 +6,7 @@ CREATE TYPE restaurant_status AS ENUM ('ACTIVE', 'CLOSED', 'MAINTENANCE', 'BUSY'
 CREATE TYPE cart_status AS ENUM ('ACTIVE', 'ABANDONED', 'COMPLETED');
 
 -- User table
-CREATE TABLE user (
+CREATE TABLE users (
     user_id BIGINT PRIMARY KEY,
     username VARCHAR(255) UNIQUE NOT NULL,
     userpassword VARCHAR(68) NOT NULL, -- For BCrypt hashed passwords

@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.food-delivery</groupId>
-    <artifactId>javaeats</artifactId>
+    <artifactId>foodly</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Java Eats</name>
     <description>A Spring Boot-based food delivery management system.</description>

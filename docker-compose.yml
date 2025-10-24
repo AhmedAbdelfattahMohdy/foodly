@@ -14,10 +14,10 @@ services:
       - postgres
       - redis
     networks:
-      - javaeats-network
+      - mynet
 
   postgres:
-    image: postgres:15
+    image: postgis/postgis:15-3.4    # it contains PostGIS
     container_name: postgres
     environment:
       - POSTGRES_USER=postgres
@@ -28,12 +28,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - javaeats-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - mynet
 
   redis:
     image: redis:7
@@ -42,8 +37,6 @@ services:
       - "6379:6379"
     volumes:
       - redisdata:/data
-    networks:
-      - javaeats-network
 
   pgadmin:
     image: dpage/pgadmin4
@@ -51,22 +44,24 @@ services:
     environment:
       - PGADMIN_DEFAULT_EMAIL=admin@javaeats.dev
       - PGADMIN_DEFAULT_PASSWORD=admin
-      - PGADMIN_CONFIG_SERVER_MODE=False
-      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
     ports:
       - "5050:80"
     depends_on:
       - postgres
-    networks:
-      - javaeats-network
+    links:
+      - postgres
     volumes:
       - pgadmindata:/var/lib/pgadmin
+    networks:
+      - mynet
+
 
 networks:
-  javaeats-network:
+  mynet:
     driver: bridge
 
 volumes:
   pgdata:
   redisdata:
   pgadmindata:
+
