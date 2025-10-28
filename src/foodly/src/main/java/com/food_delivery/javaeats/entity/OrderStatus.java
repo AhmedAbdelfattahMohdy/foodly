@@ -1,7 +1,7 @@
 package com.food_delivery.javaeats.entity;
 
 import lombok.*;
-import javax.persistence.*;
+import Jakarta.persistence.*;
 import java.time.OffsetDateTime;
 
 @Entity

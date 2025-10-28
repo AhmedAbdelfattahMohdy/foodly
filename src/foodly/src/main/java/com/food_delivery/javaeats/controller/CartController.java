@@ -3,6 +3,7 @@ package com.food_delivery.javaeats.controller;
 import com.food_delivery.javaeats.dto.reponse.ModifyCartItemResponse;
 import com.food_delivery.javaeats.dto.request.ModifyCartItemRequest;
 import com.food_delivery.javaeats.service.CartService;
+import com.food_delivery.javaeats.util.dto.GenericApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -32,5 +33,16 @@ public class CartController {
         return ResponseEntity.ok(response);
 
     }
+
+    @DeleteMapping("/{cartId}")
+    public ResponseEntity<GenericApiResponse> clearCart(@PathVariable Long cartId)
+    {
+
+        cartService.clearCart(cartId);
+
+        return ResponseEntity.ok(new GenericApiResponse("Succefully cleared cart!", true, null));
+    }
+
+
 
 }

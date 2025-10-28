@@ -23,7 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -34,6 +35,7 @@ public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final CartRepository cartRepository;
     private final MenuItemRepository menuItemRepository;
+    private final CartItemServiceImpl cartItemService;
     private CustomerRepository customerRepository;
 
     @Override
@@ -114,7 +116,7 @@ public class CartServiceImpl implements CartService {
             log.info("Updating cart item {} quantity to {}", cartItemId, request.getNewQuantity());
             cartItem.setCartItemQuantity(request.getNewQuantity());
             if (cartItem.getCartItemSpecialInstructions() != null) {
-                cartItem.setCartItemSpecialInstructions(request.getNewSpecialInstructions());
+                cartItem.setCartItemSpecialInstructions(request.getSpecialInstructions());
             }
             cartItem.calculateTotalPrice();
             cartItem.setUpdatedBy(userId);
@@ -143,6 +145,74 @@ public class CartServiceImpl implements CartService {
                 .cart(cartDTO)
                 .build();
     }
+
+
+
+
+
+    public Cart deleteCartItem (Long customerId, Long cartItemId)
+    {
+        CartItem cartItem = cartItemService.getById(cartItemId);
+
+        Cart cart = cartItem.getCart();
+
+        log.info("User {} deleting cart item {} from cart {}",
+                customerId, cartItemId, cart.getCartId());
+
+        isCartActive(cart);
+
+        checkOwnership(cart,customerId,cartItemId);
+
+        cart.getItems().removeIf(item -> item.getCartItemId().equals(cartItemId));
+
+
+        cart.setUpdatedBy(customerId);
+        cart.setUpdatedAt(Instant.from(LocalDateTime.now()));
+
+        return cartRepository.save(cart);
+
+    }
+
+
+
+    @Override
+    public void clearCart(Long cartId)
+    {
+
+        Cart cart = getCart(cartId);
+
+        isCartActive(cart);
+
+        cartItemRepository.deleteAllByCartId(cartId);
+
+    }
+
+
+    private void checkOwnership(Cart cart, Long customerId, Long cartItemId)
+    {
+        if (!cart.getCustomerId().equals(customerId)) {
+            log.warn("customer {} attempted to modify cart item {}",
+                     customerId, cartItemId);
+            throw new UnauthorizedCartAccessException();
+        }
+    }
+
+
+    private void isCartActive(Cart cart)
+    {
+        if (cart.getStatus() != CartStatus.ACTIVE)
+            throw new InvalidCartStatusException(cart.getStatus());
+
+
+    }
+
+    private Cart getCart(Long cartId)
+    {
+        return cartRepository.findByCartId(cartId)
+                .orElseThrow(() -> new RuntimeException("Cart not found"));
+    }
+
+
 
     private CartDTO buildCartDTO(Cart cart) {
         return CartDTO.builder()
