@@ -18,20 +18,20 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
-    private Long userId;
+    @Column(name = "id")
+    private Long id;
 
     @Column(name = "username", unique = true, nullable = false)
     private String username;
 
-    @Column(name = "userpassword", nullable = false)
-    private String userPassword;
+    @Column(name = "password", nullable = false)
+    private String password;
 
-    @Column(name = "user_email", unique = true, nullable = false)
-    private String userEmail;
+    @Column(name = "email", unique = true, nullable = false)
+    private String email;
 
-    @Column(name = "user_status")
-    private Short userStatus;
+    @Column(name = "status")
+    private Short status;
 
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;

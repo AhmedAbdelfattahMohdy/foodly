@@ -113,7 +113,7 @@ public class CartServiceImpl implements CartService {
             log.info("Updating cart item {} quantity to {}", cartItemId, request.getNewQuantity());
             cartItem.setCartItemQuantity(request.getNewQuantity());
             if (cartItem.getCartItemSpecialInstructions() != null) {
-                cartItem.setCartItemSpecialInstructions(request.getNewSpecialInstructions());
+                cartItem.setCartItemSpecialInstructions(request.getSpecialInstructions());
             }
             cartItem.calculateTotalPrice();
             cartItem.setUpdatedBy(userId);
