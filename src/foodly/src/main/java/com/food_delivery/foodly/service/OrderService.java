@@ -1,4 +1,9 @@
 package com.food_delivery.foodly.service;
 
+import com.food_delivery.foodly.dto.reponse.OrderDetailsResponse;
+import com.food_delivery.foodly.dto.request.UpdateOrderStatusRequest;
+import com.food_delivery.foodly.entity.User;
+
 public interface OrderService {
+    OrderDetailsResponse updateOrderStatus(Long orderId, UpdateOrderStatusRequest request, User currentUser);
 }

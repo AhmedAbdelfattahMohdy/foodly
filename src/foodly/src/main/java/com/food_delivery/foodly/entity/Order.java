@@ -25,6 +25,18 @@ public class Order {
     @EqualsAndHashCode.Exclude
     private Customer customer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_admin_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private User restaurantAdmin;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_driver_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private User deliveryDriver;
+
 //    @ManyToOne(fetch = FetchType.LAZY)
 //    @JoinColumn(name = "restaurant_id", nullable = false)
 //    @ToString.Exclude
@@ -70,4 +82,7 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Singular
     private List<OrderItem> items = new ArrayList<>();
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrderStatusHistory> statusHistory = new ArrayList<>();
 }
