@@ -23,6 +23,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+
+
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -33,7 +38,9 @@ public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final CartRepository cartRepository;
     private final MenuItemRepository menuItemRepository;
-    private CustomerRepository customerRepository;
+    private final CartItemServiceImpl cartItemService;
+    private final CustomerRepository customerRepository;
+
 
     @Override
     @Transactional
@@ -142,6 +149,76 @@ public class CartServiceImpl implements CartService {
                 .cart(cartDTO)
                 .build();
     }
+
+
+
+
+    @Override
+    @Transactional
+    public CartDTO deleteCartItem (Long customerId, Long cartItemId)
+    {
+        CartItem cartItem = cartItemService.getById(cartItemId);
+
+        Cart cart = cartItem.getCart();
+
+        log.info("User {} deleting cart item {} from cart {}",
+                customerId, cartItemId, cart.getCartId());
+
+        isCartActive(cart);
+
+        checkOwnership(cart,customerId,cartItemId);
+
+        cart.getItems().removeIf(item -> item.getCartItemId().equals(cartItemId));
+
+
+        cart.setUpdatedBy(customerId);
+        cart.setUpdatedAt(Instant.from(LocalDateTime.now()));
+
+        return buildCartDTO(cartRepository.save(cart));
+
+    }
+
+
+
+    @Transactional
+    @Override
+    public void clearCart(Long cartId)
+    {
+
+        Cart cart = getCart(cartId);
+
+        isCartActive(cart);
+
+        cartItemRepository.deleteAllByCart_CartId(cartId);
+
+    }
+
+
+    private void checkOwnership(Cart cart, Long customerId, Long cartItemId)
+    {
+        if (!cart.getCustomerId().equals(customerId)) {
+            log.warn("customer {} attempted to modify cart item {}",
+                     customerId, cartItemId);
+            throw new UnauthorizedCartAccessException();
+        }
+    }
+
+
+    private void isCartActive(Cart cart)
+    {
+        if (cart.getStatus() != CartStatus.ACTIVE)
+            throw new InvalidCartStatusException(cart.getStatus());
+
+
+    }
+
+    private Cart getCart(Long cartId)
+    {
+        return cartRepository.findByCartId(cartId)
+                .orElseThrow(() -> new RuntimeException("Cart not found"));
+    }
+
+
 
     private CartDTO buildCartDTO(Cart cart) {
         return CartDTO.builder()

@@ -16,6 +16,8 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
 
     Optional<Cart> findByCustomerIdAndStatus(Long customerId, CartStatus status);
 
+    Optional<Cart> findByCartId(Long cartId);
+
     @Query("SELECT c FROM Cart c LEFT JOIN FETCH c.items WHERE c.customerId = :customerId AND c.status = :status")
     Optional<Cart> findByCustomerIdAndStatusWithItems(@Param("customerId") Long customerId,
                                                       @Param("status") CartStatus status);
