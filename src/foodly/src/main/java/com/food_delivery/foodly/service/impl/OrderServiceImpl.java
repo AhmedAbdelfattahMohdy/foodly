@@ -13,6 +13,8 @@ import com.food_delivery.foodly.exception.custom.UnauthorizedOrderAccessExceptio
 import com.food_delivery.foodly.enums.Role;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import com.food_delivery.foodly.repository.OrderRepository;
 import com.food_delivery.foodly.repository.OrderStatusHistoryRepository;
@@ -69,6 +71,13 @@ public class OrderServiceImpl implements OrderService {
         Order updatedOrder = orderRepository.save(order);
 
         return mapToOrderDetailsResponse(updatedOrder);
+    }
+
+    @Override
+    public List<OrderDetailsResponse> getAllOrders() {
+        return orderRepository.findAll().stream()
+                .map(this::mapToOrderDetailsResponse)
+                .collect(Collectors.toList());
     }
 
     private OrderDetailsResponse mapToOrderDetailsResponse(Order order) {
