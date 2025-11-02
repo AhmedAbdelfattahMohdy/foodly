@@ -1,73 +1,114 @@
 package com.food_delivery.foodly.config;
 import com.food_delivery.foodly.entity.Cart;
 import com.food_delivery.foodly.entity.CartItem;
+import com.food_delivery.foodly.entity.MenuItem;
 import com.food_delivery.foodly.enums.CartStatus;
+import com.food_delivery.foodly.repository.CartItemRepository;
 import com.food_delivery.foodly.repository.CartRepository;
+import com.food_delivery.foodly.repository.MenuItemRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 
+@Slf4j
 @Configuration
 @RequiredArgsConstructor
 public class DataInitializer {
 
     private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
+    private final MenuItemRepository menuItemRepository;
 
     @Bean
     public CommandLineRunner loadSampleData() {
         return args -> {
-            if (cartRepository.count() == 0) {
-
-                Cart cart1 = Cart.builder()
-                        .customerId(1L)
-                        .restaurantId(101L)
-                        .status(CartStatus.ACTIVE)
-                        .build();
-
-                CartItem item1 = CartItem.builder()
-                        .cart(cart1)
-                        .menuItemId(1001L)
-                        .cartItemQuantity(2)
-                        .cartItemUnitPrice(BigDecimal.valueOf(50.0))
-                        .cartItemSpecialInstructions("Extra spicy")
-                        .build();
-
-                CartItem item2 = CartItem.builder()
-                        .cart(cart1)
-                        .menuItemId(1002L)
-                        .cartItemQuantity(1)
-                        .cartItemUnitPrice(BigDecimal.valueOf(80.0))
-                        .build();
-
-                cart1.setItems(List.of(item1, item2));
-
-                // --- Second Cart ---
-                Cart cart2 = Cart.builder()
-                        .customerId(2L)
-                        .restaurantId(102L)
-                        .status(CartStatus.ACTIVE)
-                        .build();
-
-                CartItem item3 = CartItem.builder()
-                        .cart(cart2)
-                        .menuItemId(2001L)
-                        .cartItemQuantity(3)
-                        .cartItemUnitPrice(BigDecimal.valueOf(30.0))
-                        .build();
-
-                cart2.setItems(List.of(item3));
 
 
-                cartRepository.saveAll(List.of(cart1, cart2));
+            MenuItem burger = MenuItem.builder()
+                    .menuCategoryId(1L)
+                    .menuItemName("Cheese Burger")
+                    .menuItemDescription("Juicy beef patty with cheddar cheese")
+                    .menuItemImageUrl("https://example.com/burger.jpg")
+                    .menuItemPrice(BigDecimal.valueOf(75.00))
+                    .menuItemStockQuantity(50)
+                    .menuItemIsActive(true)
+                    .menuItemDisplayOrder(1)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .createdBy(1L)
+                    .updatedBy(1L)
+                    .build();
 
-                System.out.println("✅ Sample carts and items inserted successfully!");
-            } else {
-                System.out.println("ℹ️ Database already initialized, skipping sample data.");
-            }
+            MenuItem pizza = MenuItem.builder()
+                    .menuCategoryId(1L)
+                    .menuItemName("Margherita Pizza")
+                    .menuItemDescription("Classic pizza with mozzarella and tomato")
+                    .menuItemImageUrl("https://example.com/pizza.jpg")
+                    .menuItemPrice(BigDecimal.valueOf(120.00))
+                    .menuItemStockQuantity(40)
+                    .menuItemIsActive(true)
+                    .menuItemDisplayOrder(2)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .createdBy(1L)
+                    .updatedBy(1L)
+                    .build();
+
+            menuItemRepository.saveAll(Arrays.asList(burger, pizza));
+            log.info("✅ Menu items inserted.");
+
+            Cart cart = Cart.builder()
+                    .customerId(1L)
+                    .restaurantId(1L)
+                    .status(CartStatus.ACTIVE)
+                    .createdBy(1L)
+                    .updatedBy(1L)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .build();
+            cartRepository.save(cart);
+            log.info("✅ Cart inserted with ID: {}", cart.getCartId());
+
+            // --- 3️⃣ Create Cart Items ---
+
+
+
+            CartItem item1 = CartItem.builder()
+                    .cart(cart)
+                    .menuItemId(burger.getMenuItemId())
+                    .cartItemQuantity(2)
+                    .cartItemUnitPrice(burger.getMenuItemPrice())
+                    .cartItemSpecialInstructions("Extra cheese")
+                    .cartItemTotalPrice(burger.getMenuItemPrice().multiply(BigDecimal.valueOf(2)))
+                    .createdBy(1L)
+                    .updatedBy(1L)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .build();
+
+            CartItem item2 = CartItem.builder()
+                    .cart(cart)
+                    .menuItemId(pizza.getMenuItemId())
+                    .cartItemQuantity(1)
+                    .cartItemUnitPrice(pizza.getMenuItemPrice())
+                    .cartItemSpecialInstructions("No olives")
+                    .cartItemTotalPrice(pizza.getMenuItemPrice().multiply(BigDecimal.valueOf(1)))
+                    .createdBy(1L)
+                    .updatedBy(1L)
+                    .createdAt(Instant.now())
+                    .updatedAt(Instant.now())
+                    .build();
+
+            cartItemRepository.saveAll(Arrays.asList(item1, item2));
+            log.info("✅ Cart items inserted.");
+
         };
     }
 }

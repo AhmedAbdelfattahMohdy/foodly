@@ -17,6 +17,6 @@ public class CartItemServiceImpl
 
     public CartItem getById(Long itemId)
     {
-        return cartItemRepository.findByIdWithCart(itemId);
+        return cartItemRepository.findByCartItemId(itemId);
     }
 }

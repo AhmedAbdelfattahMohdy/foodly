@@ -3,7 +3,9 @@ package com.food_delivery.foodly.service.impl;
 import com.food_delivery.foodly.dto.reponse.CartDTO;
 import com.food_delivery.foodly.dto.reponse.CartItemDTO;
 import com.food_delivery.foodly.dto.reponse.ModifyCartItemResponse;
+import com.food_delivery.foodly.dto.reponse.OrderDTO;
 import com.food_delivery.foodly.dto.request.ModifyCartItemRequest;
+import com.food_delivery.foodly.dto.request.OrderRequest;
 import com.food_delivery.foodly.entity.Cart;
 import com.food_delivery.foodly.entity.CartItem;
 import com.food_delivery.foodly.entity.MenuItem;
@@ -18,6 +20,7 @@ import com.food_delivery.foodly.entity.Customer;
 import com.food_delivery.foodly.repository.CustomerRepository;
 import com.food_delivery.foodly.repository.MenuItemRepository;
 import com.food_delivery.foodly.service.CartService;
+import com.food_delivery.foodly.service.OrderHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,7 +36,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CartServiceImpl implements CartService {
+public class CartServiceImpl extends OrderHandler implements CartService {
 
     private final CartItemRepository cartItemRepository;
     private final CartRepository cartRepository;
@@ -172,7 +175,7 @@ public class CartServiceImpl implements CartService {
 
 
         cart.setUpdatedBy(customerId);
-        cart.setUpdatedAt(Instant.from(LocalDateTime.now()));
+        cart.setUpdatedAt(Instant.now());
 
         return buildCartDTO(cartRepository.save(cart));
 
@@ -190,6 +193,8 @@ public class CartServiceImpl implements CartService {
         isCartActive(cart);
 
         cartItemRepository.deleteAllByCart_CartId(cartId);
+
+
 
     }
 
@@ -247,5 +252,16 @@ public class CartServiceImpl implements CartService {
                 .unitPrice(item.getCartItemUnitPrice())
                 .totalPrice(item.getCartItemTotalPrice())
                 .build();
+    }
+
+    @Override
+    public OrderDTO handleOrder(OrderRequest request, OrderDTO response) {
+        Cart cart = getCart(request.getCartId());
+
+        response.setItems(cart.getItems());
+
+        clearCart(request.getCartId());
+
+        return  handleNext(request,response);
     }
 }

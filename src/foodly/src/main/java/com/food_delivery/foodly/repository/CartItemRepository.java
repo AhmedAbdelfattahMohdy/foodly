@@ -28,7 +28,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     Optional<CartItem> findByCart_CartIdAndMenuItemId(Long cartId, Long menuItemId);
 
 
-
+    CartItem findByCartItemId(Long cartItemId);
 
     @Modifying
     @Query("DELETE FROM CartItem ci WHERE ci.cart.cartId = :cartId")
