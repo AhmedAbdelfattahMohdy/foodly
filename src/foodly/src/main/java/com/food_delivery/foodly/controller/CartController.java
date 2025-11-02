@@ -25,6 +25,7 @@ public class CartController {
         return "Welcome to Cart API";
     }
 
+    @PutMapping("/{cartItemId}")
     public ResponseEntity<ModifyCartItemResponse> modifyCartItem(
             @PathVariable("cartItemId") Long cartItemId,
             @RequestBody ModifyCartItemRequest request,
