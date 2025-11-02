@@ -5,7 +5,10 @@ import com.food_delivery.foodly.dto.request.UpdateOrderStatusRequest;
 import com.food_delivery.foodly.entity.User;
 import com.food_delivery.foodly.enums.Role;
 import com.food_delivery.foodly.service.OrderService;
+import com.food_delivery.foodly.util.dto.GenericApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,15 +25,23 @@ public class OrderController {
     private com.food_delivery.foodly.resolver.CurrentUserResolver currentUserResolver;
 
     @PatchMapping("/{orderId}/status")
-    public ResponseEntity<OrderDetailsResponse> updateOrderStatus(@PathVariable Long orderId, @RequestBody UpdateOrderStatusRequest request) {
-        User currentUser = currentUserResolver.getCurrentUser();
-        OrderDetailsResponse response = orderService.updateOrderStatus(orderId, request, currentUser);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<GenericApiResponse> updateOrderStatus(@PathVariable Long orderId, @RequestBody UpdateOrderStatusRequest request) {
+        var currentUser = currentUserResolver.getCurrentUser();
+
+        if (currentUser.isEmpty()){
+           var genericApiResponse = GenericApiResponse
+                   .error(HttpStatus.FORBIDDEN.value(), "Forbidden", "You are not authorized.");
+           return ResponseEntity.status(HttpStatus.FORBIDDEN).body(genericApiResponse);
+        }
+
+        OrderDetailsResponse response = orderService.updateOrderStatus(orderId, request, currentUser.get());
+
+        return ResponseEntity.ok(GenericApiResponse.success(response));
     }
 
     @GetMapping
-    public ResponseEntity<List<OrderDetailsResponse>> getAllOrders() {
-        return ResponseEntity.ok(orderService.getAllOrders());
+    public ResponseEntity<GenericApiResponse> getAllOrders() {
+        return ResponseEntity.ok(GenericApiResponse.success(orderService.getAllOrders()));
     }
 }
 

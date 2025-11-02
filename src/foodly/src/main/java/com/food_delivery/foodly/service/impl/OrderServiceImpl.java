@@ -104,8 +104,6 @@ public class OrderServiceImpl implements OrderService {
         Role role = user.getRole();
 
         switch (role) {
-            case CUSTOMER:
-                return order.getCustomer().getUser().getId().equals(user.getId()) && newStatus.getName().equals("CANCELED");
             case RESTAURANT_ADMIN:
                 return order.getRestaurantAdmin().getId().equals(user.getId());
             case DELIVERY_DRIVER:
