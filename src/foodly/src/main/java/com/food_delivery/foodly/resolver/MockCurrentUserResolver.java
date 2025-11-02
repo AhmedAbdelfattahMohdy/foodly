@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 @Profile("dev")
 public class MockCurrentUserResolver implements CurrentUserResolver {
@@ -15,17 +17,18 @@ public class MockCurrentUserResolver implements CurrentUserResolver {
     private HttpServletRequest request;
 
     @Override
-    public User getCurrentUser() {
-        String userIdHeader = request.getHeader("X-Mock-User-Id");
-        String userRoleHeader = request.getHeader("X-Mock-Role");
+    public Optional<User> getCurrentUser() {
+        String userIdHeader = request.getHeader("X-User-Id");
+        String userRoleHeader = request.getHeader("X-User-Role");
 
         if (userIdHeader == null || userRoleHeader == null) {
-            throw new IllegalStateException("Missing X-Mock-User-Id or X-Mock-Role headers for dev profile");
+           return Optional.empty();
         }
 
         User currentUser = new User();
         currentUser.setId(Long.parseLong(userIdHeader));
         currentUser.setRole(Role.valueOf(userRoleHeader));
-        return currentUser;
+
+        return Optional.of(currentUser);
     }
 }
