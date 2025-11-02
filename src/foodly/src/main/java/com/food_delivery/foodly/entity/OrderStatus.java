@@ -13,6 +13,7 @@ import java.time.OffsetDateTime;
 public class OrderStatus {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_status_id")
     private Long id;
 
