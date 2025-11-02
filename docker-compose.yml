@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   app:
-    container_name: java-eats-app
+    container_name: foodly-app
     build:
       context: .
       dockerfile: Dockerfile
@@ -22,7 +22,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=12345
-      - POSTGRES_DB=java_eats
+      - POSTGRES_DB=foodly
     ports:
       - "5432:5432"
     volumes:
@@ -42,7 +42,7 @@ services:
     image: dpage/pgadmin4
     container_name: pgadmin
     environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@javaeats.dev
+      - PGADMIN_DEFAULT_EMAIL=admin@foodly.dev
       - PGADMIN_DEFAULT_PASSWORD=admin
     ports:
       - "5050:80"

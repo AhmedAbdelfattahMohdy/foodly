@@ -25,11 +25,11 @@ public class Order {
     @EqualsAndHashCode.Exclude
     private Customer customer;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "restaurant_id", nullable = false)
-//    @ToString.Exclude
-//    @EqualsAndHashCode.Exclude
-//    private Restaurant restaurant;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurant_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Restaurant restaurant;
 
     @Column(name = "order_total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal orderTotalAmount;
