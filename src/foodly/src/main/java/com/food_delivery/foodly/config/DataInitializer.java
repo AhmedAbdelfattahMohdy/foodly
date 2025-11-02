@@ -1,26 +1,25 @@
 package com.food_delivery.foodly.config;
 import com.food_delivery.foodly.entity.Cart;
 import com.food_delivery.foodly.entity.CartItem;
-<<<<<<< HEAD
+
 import com.food_delivery.foodly.entity.MenuItem;
 import com.food_delivery.foodly.enums.CartStatus;
 import com.food_delivery.foodly.repository.CartItemRepository;
 import com.food_delivery.foodly.repository.CartRepository;
 import com.food_delivery.foodly.repository.MenuItemRepository;
-=======
+
 import com.food_delivery.foodly.entity.Customer;
 import com.food_delivery.foodly.entity.Order;
 import com.food_delivery.foodly.entity.OrderStatus;
 import com.food_delivery.foodly.entity.User;
-import com.food_delivery.foodly.enums.CartStatus;
-import com.food_delivery.foodly.enums.Role;
+
 import java.math.BigDecimal;
-import com.food_delivery.foodly.repository.CartRepository;
+
 import com.food_delivery.foodly.repository.CustomerRepository;
 import com.food_delivery.foodly.repository.OrderRepository;
 import com.food_delivery.foodly.repository.OrderStatusRepository;
 import com.food_delivery.foodly.repository.UserRepository;
->>>>>>> bad66fa1fe3a49f7c243293290ca4915d0404f7e
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -38,20 +37,20 @@ import java.util.List;
 public class DataInitializer {
 
     private final CartRepository cartRepository;
-<<<<<<< HEAD
+
     private final CartItemRepository cartItemRepository;
     private final MenuItemRepository menuItemRepository;
-=======
+
     private final UserRepository userRepository;
     private final OrderStatusRepository orderStatusRepository;
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
->>>>>>> bad66fa1fe3a49f7c243293290ca4915d0404f7e
+
 
     @Bean
     public CommandLineRunner loadSampleData() {
         return args -> {
-<<<<<<< HEAD
+
 
 
             MenuItem burger = MenuItem.builder()
@@ -132,7 +131,7 @@ public class DataInitializer {
             cartItemRepository.saveAll(Arrays.asList(item1, item2));
             log.info("✅ Cart items inserted.");
 
-=======
+
             if (orderStatusRepository.count() == 0) {
                 OrderStatus pending = OrderStatus.builder().name("PENDING").description("Order is pending confirmation.").build();
                 OrderStatus confirmed = OrderStatus.builder().name("CONFIRMED").description("Order is confirmed.").build();
@@ -191,7 +190,7 @@ public class DataInitializer {
                         .status(CartStatus.ACTIVE)
                         .build();
 
-                CartItem item1 = CartItem.builder()
+                CartItem cartItem1 = CartItem.builder()
                         .cart(cart1)
                         .menuItemId(1001L)
                         .cartItemQuantity(2)
@@ -199,14 +198,14 @@ public class DataInitializer {
                         .cartItemSpecialInstructions("Extra spicy")
                         .build();
 
-                CartItem item2 = CartItem.builder()
+                CartItem cartItem2 = CartItem.builder()
                         .cart(cart1)
                         .menuItemId(1002L)
                         .cartItemQuantity(1)
                         .cartItemUnitPrice(BigDecimal.valueOf(80.0))
                         .build();
 
-                cart1.setItems(List.of(item1, item2));
+                cart1.setItems(List.of(cartItem1, cartItem2));
 
                 // --- Second Cart ---
                 Cart cart2 = Cart.builder()
@@ -231,7 +230,7 @@ public class DataInitializer {
             } else {
                 System.out.println("ℹ️ Database already initialized, skipping sample data.");
             }
->>>>>>> bad66fa1fe3a49f7c243293290ca4915d0404f7e
+
         };
     }
 }
