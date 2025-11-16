@@ -19,7 +19,7 @@ public class Customer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "customer_id")
-    private Long customerId;
+    private Long id;
 
     @Column(name = "user_id", unique = true, nullable = false)
     private Long userId;
@@ -39,6 +39,12 @@ public class Customer {
 
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    @Column(name = "is_active")
+    private Boolean active = true;
+
+    @Column(name = "deactivated_at")
+    private Instant deactivatedAt;
 
     @Column(name = "created_by")
     private Long createdBy;

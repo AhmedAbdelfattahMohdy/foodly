@@ -1,7 +1,7 @@
 package com.food_delivery.foodly.controller;
 
 
-import com.food_delivery.foodly.dto.reponse.OrderResponse;
+import com.food_delivery.foodly.dto.response.OrderResponse;
 import com.food_delivery.foodly.dto.request.PlaceOrderRequest;
 import com.food_delivery.foodly.service.OrderService;
 import com.food_delivery.foodly.util.dto.GenericApiResponse;

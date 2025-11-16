@@ -1,4 +1,4 @@
-package com.food_delivery.foodly.dto.reponse;
+package com.food_delivery.foodly.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

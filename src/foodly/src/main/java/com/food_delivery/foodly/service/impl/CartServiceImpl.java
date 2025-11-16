@@ -1,8 +1,8 @@
 package com.food_delivery.foodly.service.impl;
 
-import com.food_delivery.foodly.dto.reponse.CartDTO;
-import com.food_delivery.foodly.dto.reponse.CartItemDTO;
-import com.food_delivery.foodly.dto.reponse.ModifyCartItemResponse;
+import com.food_delivery.foodly.dto.response.CartDTO;
+import com.food_delivery.foodly.dto.response.CartItemDTO;
+import com.food_delivery.foodly.dto.response.ModifyCartItemResponse;
 import com.food_delivery.foodly.dto.request.CartItemRequestDTO;
 import com.food_delivery.foodly.dto.request.ModifyCartItemRequest;
 import com.food_delivery.foodly.entity.Cart;
@@ -19,7 +19,6 @@ import com.food_delivery.foodly.entity.Customer;
 import com.food_delivery.foodly.repository.CustomerRepository;
 import com.food_delivery.foodly.repository.MenuItemRepository;
 import com.food_delivery.foodly.service.CartService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -54,7 +53,7 @@ public class CartServiceImpl implements CartService {
         // STEP 1: GET CUSTOMER FROM USER_ID
         Customer customer = customerRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomerNotFoundException(userId));
-        log.info("Found customer {} for user {}", customer.getCustomerId(), userId);
+        log.info("Found customer {} for user {}", customer.getId(), userId);
 
         // STEP 2: LOAD CART ITEM WITH ASSOCIATED CART
         CartItem cartItem = cartItemRepository.findByIdWithCart(cartItemId);
@@ -62,9 +61,9 @@ public class CartServiceImpl implements CartService {
         log.info("Found cart item {} with cart {}", cartItem.getCartItemId(), cart.getCartId());
 
         // STEP 3: VERIFY CART OWNERSHIP
-        if (!cart.getCustomerId().equals(customer.getCustomerId())) {
+        if (!cart.getCustomerId().equals(customer.getId())) {
             log.warn("User {} (customer {}) attempted to modify cart item {} belonging to customer {}",
-                    userId, customer.getCustomerId(), cartItemId, cart.getCustomerId());
+                    userId, customer.getId(), cartItemId, cart.getCustomerId());
             throw new UnauthorizedCartAccessException();
         }
 

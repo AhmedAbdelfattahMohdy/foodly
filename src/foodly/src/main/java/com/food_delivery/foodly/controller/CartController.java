@@ -1,16 +1,12 @@
 package com.food_delivery.foodly.controller;
 
-import com.food_delivery.foodly.dto.reponse.CartDTO;
-import com.food_delivery.foodly.dto.reponse.ModifyCartItemResponse;
-import com.food_delivery.foodly.dto.request.CartItemRequestDTO;
+import com.food_delivery.foodly.dto.response.CartDTO;
+import com.food_delivery.foodly.dto.response.ModifyCartItemResponse;
 import com.food_delivery.foodly.dto.request.ModifyCartItemRequest;
-import com.food_delivery.foodly.entity.Cart;
 import com.food_delivery.foodly.service.CartService;
 import com.food_delivery.foodly.util.dto.GenericApiResponse;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,8 +1,10 @@
 package com.food_delivery.foodly.service.impl;
 
-import com.food_delivery.foodly.dto.reponse.OrderResponse;
+import com.food_delivery.foodly.dto.response.ErrorResponse;
+import com.food_delivery.foodly.dto.response.OrderHistoryItemDTO;
+import com.food_delivery.foodly.dto.response.OrderHistoryPageDTO;
+import com.food_delivery.foodly.dto.response.OrderResponse;
 import com.food_delivery.foodly.dto.request.PlaceOrderRequest;
-import com.food_delivery.foodly.entity.OrderStatus;
 import com.food_delivery.foodly.repository.*;
 import com.food_delivery.foodly.service.OrderService;
 import com.food_delivery.foodly.entity.Cart;
@@ -11,17 +13,16 @@ import com.food_delivery.foodly.entity.MenuItem;
 import com.food_delivery.foodly.entity.Order;
 import com.food_delivery.foodly.entity.OrderItem;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import com.food_delivery.foodly.entity.Cart;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -95,7 +96,7 @@ public class OrderServiceImp implements OrderService {
         // Step 7: Return response
         return OrderResponse.builder()
                 .orderId(savedOrder.getId())
-                .customerId(savedOrder.getCustomer().getCustomerId())
+                .customerId(savedOrder.getCustomer().getId())
                 .deliveryAddress(savedOrder.getDeliveryAddress())
                 .totalPrice(savedOrder.getOrderTotalAmount().doubleValue())
                 .orderStatus(savedOrder.getOrderStatus().toString())
@@ -158,5 +159,46 @@ public class OrderServiceImp implements OrderService {
     @Override
     public OrderResponse updateOrderStatus(Long orderId, String status) {
         return null;
+    }
+
+    public Object getOrderHistory(Long customerId, int page, int size) {
+        // 1) check if customer exists
+        boolean exists = customerRepository.existsById(customerId);
+        if (!exists) {
+            ErrorResponse errorResponse = ErrorResponse.builder()
+                    .success(false)
+                    .message("Customer with ID " + customerId + " not found")
+                    .errorCode("CUSTOMER_NOT_FOUND").build();
+            return errorResponse;
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Order> orders = orderRepository.findByCustomerId(customerId, pageable);
+        List<OrderHistoryItemDTO> orderItems = orders.getContent()
+                .stream()
+                .map(this::mapToHistoryItem)
+                .toList();
+//        order -> this.mapToHistoryItem(order)
+
+        OrderHistoryPageDTO dto = OrderHistoryPageDTO.builder()
+                .page(orders.getNumber())
+                .size(orders.getSize())
+                .totalElements(orders.getTotalElements())
+                .totalPages(orders.getTotalPages())
+                .orders(orderItems)
+                .build();
+        return dto;
+    }
+
+    private OrderHistoryItemDTO mapToHistoryItem(Order order) {
+        return OrderHistoryItemDTO.builder()
+                .orderId(order.getId())
+                .restaurantName(order.getRestaurant().getName())
+                .status(order.getOrderStatus().getName())
+                .totalAmount(order.getOrderTotalAmount())
+                .createdAt(order.getCreatedAt())
+                .estimatedDeliveryTime(order.getEstimatedDeliveryTime())
+                .itemsCount(order.getItems().size())
+                .build();
     }
 }
