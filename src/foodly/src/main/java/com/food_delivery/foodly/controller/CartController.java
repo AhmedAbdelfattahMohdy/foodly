@@ -3,12 +3,16 @@ package com.food_delivery.foodly.controller;
 import com.food_delivery.foodly.dto.response.CartDTO;
 import com.food_delivery.foodly.dto.response.ModifyCartItemResponse;
 import com.food_delivery.foodly.dto.request.ModifyCartItemRequest;
+import com.food_delivery.foodly.entity.Cart;
+import com.food_delivery.foodly.repository.CartRepository;
 import com.food_delivery.foodly.service.CartService;
 import com.food_delivery.foodly.util.dto.GenericApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -17,12 +21,15 @@ import org.springframework.web.bind.annotation.*;
 public class CartController {
 
     private final CartService cartService;
+    private CartRepository repository;
 
-    // NOTE: for testing purpose only
-    @GetMapping
-    public String welcome() {
-        return "Welcome to Cart API";
+
+    @GetMapping("")
+    public ResponseEntity<Cart> getAllCart() {
+        List<Cart> carts = repository.findAll();
+        return ResponseEntity.ok(carts.get(0));
     }
+
 
 //    //add item to cart by cart_id
 //    @PostMapping("/item/{cartId}")
@@ -45,20 +52,17 @@ public class CartController {
     }
 
     @DeleteMapping("/{cartId}")
-    public ResponseEntity<GenericApiResponse> clearCart(@PathVariable Long cartId)
-    {
+    public ResponseEntity<GenericApiResponse> clearCart(@PathVariable Long cartId) {
         cartService.clearCart(cartId);
         return ResponseEntity.ok(new GenericApiResponse("Succefully cleared cart!", true, null));
     }
 
 
     @DeleteMapping("/{cartItemId}/customer/{customerId}")
-    public ResponseEntity<GenericApiResponse> removeCartItem(@PathVariable Long cartItemId, @PathVariable Long customerId)
-    {
-        CartDTO cart = cartService.deleteCartItem(customerId,cartItemId);
-        return ResponseEntity.ok(new GenericApiResponse(cart,true,null));
+    public ResponseEntity<GenericApiResponse> removeCartItem(@PathVariable Long cartItemId, @PathVariable Long customerId) {
+        CartDTO cart = cartService.deleteCartItem(customerId, cartItemId);
+        return ResponseEntity.ok(new GenericApiResponse(cart, true, null));
     }
-
 
 
 }
