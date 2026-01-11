@@ -69,7 +69,7 @@ public class OrderManagementController {
 
         return OrderSummaryDTO.builder()
                 .orderId(order.getId())
-                .customerId(order.getCustomer().getCustomerId())
+                .customerId(order.getCustomer().getId())
                 .customerName(customerName)
                 .orderTotalAmount(order.getOrderTotalAmount())
                 .status(status)

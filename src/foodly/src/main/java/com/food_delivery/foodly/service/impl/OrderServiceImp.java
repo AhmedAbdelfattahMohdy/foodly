@@ -20,7 +20,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -88,45 +87,11 @@ public class OrderServiceImp implements OrderService {
 
             orderItemRepository.save(orderItem);
         }
-import com.food_delivery.foodly.entity.Order;
-import com.food_delivery.foodly.entity.OrderItem;
-import com.food_delivery.foodly.exception.custom.OrderNotFoundException;
-import com.food_delivery.foodly.repository.OrderItemRepository;
-import com.food_delivery.foodly.repository.OrderRepository;
-import com.food_delivery.foodly.service.OrderService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
-
-@Service
-@RequiredArgsConstructor
-public class OrderServiceImp implements OrderService {
-
-    private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
-
-
-    @Override
-    public Order getOrderSummary(Long orderId) {
-        return orderRepository.findById(orderId)
-                .orElseThrow(
-                        () -> new OrderNotFoundException(orderId)
-                );
-    }
-
-    @Override
-    public List<OrderItem> getOrderItems(Long orderId) {
-        return orderItemRepository.findOrderById(orderId);
-    }
-
-}
-
-        // Step 6: Delete cart (once, after loop)
-        // Clear cart
+        // Step 7: Clear cart
         cartRepository.delete(cart);
 
-        // Step 7: Return response
+        // Step 8: Return response
         return OrderResponse.builder()
                 .orderId(savedOrder.getId())
                 .customerId(savedOrder.getCustomer().getId())
@@ -138,7 +103,7 @@ public class OrderServiceImp implements OrderService {
                 .build();
     }
 
-    private Cart validateAndGetCart (Long cartId, Long customerId){
+    private Cart validateAndGetCart(Long cartId, Long customerId) {
         Cart cart = cartRepository.findById(cartId)
                 .orElseThrow(() -> new RuntimeException("Cart not found with ID: " + cartId));
         if (!cart.getCustomerId().equals(customerId)) {
@@ -147,7 +112,7 @@ public class OrderServiceImp implements OrderService {
         return cart;
     }
 
-    private BigDecimal calculateTotalPrice (Cart cart){
+    private BigDecimal calculateTotalPrice(Cart cart) {
         return cart.getItems().stream()
                 .map(item -> {
                     MenuItem menuItem = menuItemRepository.findById(item.getMenuItemId())
@@ -158,13 +123,13 @@ public class OrderServiceImp implements OrderService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private void validateCartHasItems (Cart cart){
+    private void validateCartHasItems(Cart cart) {
         if (cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty, Cannot place order");
         }
     }
 
-    private void validateItemsInStock (Cart cart){
+    private void validateItemsInStock(Cart cart) {
         for (CartItem cartItem : cart.getItems()) {
             MenuItem menuItem = menuItemRepository.findById(cartItem.getMenuItemId())
                     .orElseThrow(() -> new RuntimeException("MenuItem not found"));
@@ -194,6 +159,19 @@ public class OrderServiceImp implements OrderService {
         return null;
     }
 
+    @Override
+    public Order getOrderSummary(Long orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(
+                        () -> new RuntimeException("Order not found with ID: " + orderId)
+                );
+    }
+
+    @Override
+    public List<OrderItem> getOrderItems(Long orderId) {
+        return orderItemRepository.findOrderById(orderId);
+    }
+
     public Object getOrderHistory(Long customerId, int page, int size) {
         // 1) check if customer exists
         boolean exists = customerRepository.existsById(customerId);
@@ -211,7 +189,6 @@ public class OrderServiceImp implements OrderService {
                 .stream()
                 .map(this::mapToHistoryItem)
                 .toList();
-//        order -> this.mapToHistoryItem(order)
 
         OrderHistoryPageDTO dto = OrderHistoryPageDTO.builder()
                 .page(orders.getNumber())
@@ -235,3 +212,4 @@ public class OrderServiceImp implements OrderService {
                 .build();
     }
 }
+

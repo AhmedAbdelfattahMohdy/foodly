@@ -25,11 +25,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import java.time.Instant;
 import java.time.LocalDateTime;
-
-
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -52,17 +49,15 @@ public class CartServiceImpl implements CartService {
         // STEP 1: GET CUSTOMER FROM USER_ID
         Customer customer = customerRepository.findByUserId(userId)
                 .orElseThrow(() -> new CustomerNotFoundException(userId));
-        log.info("Found customer {} for user {}", customer.getCustomerId(), userId);
-
+        log.info("Found customer {} for user {}", customer.getId(), userId);
 
         CartItem cartItem = cartItemRepository.findByIdWithCart(cartItemId);
 
-        Cart cart = getCart(cartItemId, userId, cartItem, customer);
+        Cart cart = getCartForModification(cartItemId, userId, cartItem, customer);
 
         MenuItem menuItem = getMenuItem(cartItemId, request, userId, cartItem);
 
-
-        CartItemDTO cartItemDTO = buildCartItemDTO(cartItemId, request, userId, cart, cartItem, menuItem);
+        CartItemDTO cartItemDTO = buildCartItemDTOForModification(cartItemId, request, userId, cart, cartItem, menuItem);
 
         CartDTO cartDTO = buildCartDTO(cart);
 
@@ -81,19 +76,18 @@ public class CartServiceImpl implements CartService {
                 .build();
     }
 
-    private static Cart getCart(Long cartItemId, Long userId, CartItem cartItem, Customer customer) {
+    private Cart getCartForModification(Long cartItemId, Long userId, CartItem cartItem, Customer customer) {
         Cart cart = cartItem.getCart();
         log.info("Found cart item {} with cart {}", cartItem.getCartItemId(), cart.getCartId());
 
         // STEP 3: VERIFY CART OWNERSHIP
         if (!cart.getCustomerId().equals(customer.getId())) {
-        if (!cart.getCustomerId().equals(customer.getCustomerId())) {
             log.warn("User {} (customer {}) attempted to modify cart item {} belonging to customer {}",
-                    userId, customer.getCustomerId(), cartItemId, cart.getCustomerId());
+                    userId, customer.getId(), cartItemId, cart.getCustomerId());
             throw new UnauthorizedCartAccessException();
         }
-        isCartActive(cart);
 
+        isCartActive(cart);
         return cart;
     }
 
@@ -119,7 +113,8 @@ public class CartServiceImpl implements CartService {
         return menuItem;
     }
 
-    private CartItemDTO buildCartItemDTO(Long cartItemId, ModifyCartItemRequest request, Long userId, Cart cart, CartItem cartItem, MenuItem menuItem) {
+    private CartItemDTO buildCartItemDTOForModification(Long cartItemId, ModifyCartItemRequest request, Long userId,
+                                                        Cart cart, CartItem cartItem, MenuItem menuItem) {
         CartItemDTO cartItemDTO = null;
         if (request.getNewQuantity() == 0) {
             // Remove cart item
@@ -130,7 +125,7 @@ public class CartServiceImpl implements CartService {
             // Update item
             log.info("Updating cart item {} quantity to {}", cartItemId, request.getNewQuantity());
             cartItem.setCartItemQuantity(request.getNewQuantity());
-            if (cartItem.getCartItemSpecialInstructions() != null) {
+            if (request.getSpecialInstructions() != null) {
                 cartItem.setCartItemSpecialInstructions(request.getSpecialInstructions());
             }
             cartItem.calculateTotalPrice();
@@ -144,7 +139,6 @@ public class CartServiceImpl implements CartService {
         cartRepository.save(cart);
         return cartItemDTO;
     }
-
 
     @Override
     @Transactional
@@ -162,27 +156,21 @@ public class CartServiceImpl implements CartService {
 
         cart.getItems().removeIf(item -> item.getCartItemId().equals(cartItemId));
 
-
         cart.setUpdatedBy(customerId);
         cart.setUpdatedAt(Instant.from(LocalDateTime.now()));
 
         return buildCartDTO(cartRepository.save(cart));
-
     }
-
 
     @Transactional
     @Override
     public void clearCart(Long cartId) {
-
         Cart cart = getCart(cartId);
 
         isCartActive(cart);
 
         cartItemRepository.deleteAllByCart_CartId(cartId);
-
     }
-
 
     private void checkOwnership(Cart cart, Long customerId, Long cartItemId) {
         if (!cart.getCustomerId().equals(customerId)) {
@@ -191,7 +179,6 @@ public class CartServiceImpl implements CartService {
             throw new UnauthorizedCartAccessException();
         }
     }
-
 
     private static void isCartActive(Cart cart) {
         if (cart.getStatus() != CartStatus.ACTIVE)
@@ -202,9 +189,6 @@ public class CartServiceImpl implements CartService {
         return cartRepository.findByCartId(cartId)
                 .orElseThrow(() -> new RuntimeException("Cart not found"));
     }
-
-
-
 
     private CartDTO buildCartDTO(Cart cart) {
         return CartDTO.builder()
@@ -226,7 +210,7 @@ public class CartServiceImpl implements CartService {
     private CartItemDTO buildCardItemDTO(CartItem item, MenuItem menuItem) {
         return CartItemDTO.builder()
                 .cartItemId(item.getCartItemId())
-                .menuItemId(menuItem.getMenuItemId())
+                .menuItemId(menuItem != null ? menuItem.getMenuItemId() : null)
                 .menuItemName(menuItem != null ? menuItem.getMenuItemName() : null)
                 .specialInstructions(item.getCartItemSpecialInstructions())
                 .quantity(item.getCartItemQuantity())
@@ -235,31 +219,8 @@ public class CartServiceImpl implements CartService {
                 .build();
     }
 
-//    private Customer getCustomer(CartItemRequestDTO cartItemRequest){
-//        Customer customer = CustomerRepository.findById(cartItemRequest.getCustomerId()).orElseThrow(() -> {
-//                    throw new EntityNotFoundException("Customer with ID " + cartItemRequest.getCustomerId() + " not found");
-//                });
-//        return customer;
-//    }
-
     @Transactional
     public CartItemDTO addCartItem(CartItemRequestDTO cartItemRequest) {
-
-//        Customer customer = getCustomer(cartItemRequest);
-
-        // STEP 1: VALIDATE QUANTITY
-//        if (cartItemRequest.getQuantity() <= 0) {
-//            throw new InvalidQuantityException("Quantity must be greater than 0 " + cartItemRequest.getQuantity());
-//        }
-//
-//        // STEP 2: GET CUSTOMER
-//        Customer customer = customerRepository.findByUserId(userId)
-//                .orElseThrow(() -> new CustomerNotFoundException(userId));
-
-        // STEP 3: GET ACTIVE CART
-//        Cart cart = cartRepository.findByCustomerIdAndStatus(customer.getCustomerId(), CartStatus.ACTIVE)
-//                .orElseThrow(() -> new InvalidCartStatusException(CartStatus.ACTIVE));
-
         // STEP 4: VALIDATE MENU ITEM
         MenuItem menuItem = menuItemRepository.findById(cartItemRequest.getMenuItemId())
                 .orElseThrow(() -> new MenuItemNotFoundException(cartItemRequest.getMenuItemId()));
@@ -273,4 +234,9 @@ public class CartServiceImpl implements CartService {
                 menuItem.getMenuItemStockQuantity() < cartItemRequest.getQuantity()) {
             throw new MenuItemNotFoundException("Insufficient stock for menu item");
         }
+
+        // TODO: Complete implementation
+        return null;
+    }
 }
+
