@@ -1,20 +1,20 @@
 version: '3.8'
 
 services:
-  app:
-    container_name: java-eats-app
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
-    environment:
-      - SPRING_PROFILES_ACTIVE=dev
-    depends_on:
-      - postgres
-      - redis
-    networks:
-      - mynet
+#  app:
+#    container_name: foodly-app
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    ports:
+#      - "8080:8080"
+#    environment:
+#      - SPRING_PROFILES_ACTIVE=dev
+#    depends_on:
+#      - postgres
+#      - redis
+#    networks:
+#      - mynet
 
   postgres:
     image: postgis/postgis:15-3.4    # it contains PostGIS
@@ -22,7 +22,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=12345
-      - POSTGRES_DB=java_eats
+      - POSTGRES_DB=foodly
     ports:
       - "5432:5432"
     volumes:
@@ -37,12 +37,14 @@ services:
       - "6379:6379"
     volumes:
       - redisdata:/data
+    networks:
+      - mynet
 
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin
     environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@javaeats.dev
+      - PGADMIN_DEFAULT_EMAIL=admin@foodly.dev
       - PGADMIN_DEFAULT_PASSWORD=admin
     ports:
       - "5050:80"

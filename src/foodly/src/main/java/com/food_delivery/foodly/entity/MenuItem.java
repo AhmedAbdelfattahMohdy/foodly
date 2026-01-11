@@ -20,43 +20,47 @@ public class MenuItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "menu_item_id")
+    @Column(name = "menu_item_id")        //  *
     private Long menuItemId;
 
-    @Column(name = "menu_category_id")
+    @Column(name = "menu_category_id")      // *
     private Long menuCategoryId;
 
-    @Column(name = "menu_item_name", nullable = false)
+    @Column(name = "menu_item_name", nullable = false)    // *
     private String menuItemName;
 
-    @Column(name = "menu_item_description", columnDefinition = "TEXT")
+    @Column(name = "menu_item_description", columnDefinition = "TEXT")    // *
     private String menuItemDescription;
 
-    @Column(name = "menu_item_image_url")
+    @Column(name = "menu_item_image_url")    // *
     private String menuItemImageUrl;
 
-    @Column(name = "menu_item_price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "menu_item_price", nullable = false, precision = 10, scale = 2)    // *
     private BigDecimal menuItemPrice;
 
-    @Column(name = "menu_item_stock_quantity")
+    @Column(name = "menu_item_stock_quantity")    // *
     private Integer menuItemStockQuantity;
 
-    @Column(name = "menu_item_is_active")
+    @Column(name = "menu_item_is_active")    // *
     private Boolean menuItemIsActive;
 
-    @Column(name = "menu_item_display_order")
+    @Column(name = "menu_item_display_order")    // *
     private Integer menuItemDisplayOrder;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at")    // *
     private Instant createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at")    // *
     private Instant updatedAt;
 
-    @Column(name = "created_by")
+    @Column(name = "created_by")    // *
     private Long createdBy;
 
-    @Column(name = "updated_by")
+    @Column(name = "updated_by")    // *
     private Long updatedBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "menu_id", nullable = false)
+    private Menu menu;
 }
 

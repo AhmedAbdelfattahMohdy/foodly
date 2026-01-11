@@ -1,9 +1,8 @@
 package com.food_delivery.foodly.controller;
 
-import com.food_delivery.foodly.dto.reponse.CartDTO;
-import com.food_delivery.foodly.dto.reponse.ModifyCartItemResponse;
+import com.food_delivery.foodly.dto.response.CartDTO;
+import com.food_delivery.foodly.dto.response.ModifyCartItemResponse;
 import com.food_delivery.foodly.dto.request.ModifyCartItemRequest;
-import com.food_delivery.foodly.entity.Cart;
 import com.food_delivery.foodly.service.CartService;
 import com.food_delivery.foodly.util.dto.GenericApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/cart/items")
+@RequestMapping("/api/v1/carts")
 public class CartController {
 
     private final CartService cartService;
@@ -40,9 +39,7 @@ public class CartController {
     @DeleteMapping("/{cartId}")
     public ResponseEntity<GenericApiResponse> clearCart(@PathVariable Long cartId)
     {
-
         cartService.clearCart(cartId);
-
         return ResponseEntity.ok(new GenericApiResponse("Succefully cleared cart!", true, null));
     }
 
@@ -51,7 +48,6 @@ public class CartController {
     public ResponseEntity<GenericApiResponse> removeCartItem(@PathVariable Long cartItemId, @PathVariable Long customerId)
     {
         CartDTO cart = cartService.deleteCartItem(customerId,cartItemId);
-
         return ResponseEntity.ok(new GenericApiResponse(cart,true,null));
     }
 

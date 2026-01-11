@@ -1,4 +1,4 @@
-package com.food_delivery.foodly.dto.reponse;
+package com.food_delivery.foodly.dto.response;
 
 import com.food_delivery.foodly.enums.CartStatus;
 import lombok.AllArgsConstructor;
